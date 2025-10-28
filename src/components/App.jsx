@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback  } from "react"
 import MovieSelectedComponent from "./MovieSelectedComponent"
 
 export default function App(){
-    const API_BASE_URL = 'https://www.omdbapi.com/?apikey=ce899a4f&'
+    const API_BASE_URL = `https://www.omdbapi.com/?apikey=${import.meta.env.VITE_OMDB_API_KEY}&`
 
     const [movieToSearch, setMovieToSearch] = useState('')
     const [movieSelected, setMovieSelected] = useState()
