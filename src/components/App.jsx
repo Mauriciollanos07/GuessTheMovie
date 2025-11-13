@@ -1,5 +1,8 @@
 import { useState, useEffect, useCallback  } from "react"
 import MovieSelectedComponent from "./MovieSelectedComponent"
+import MoviesFoundSelectComponent from "./MoviesFoundSelectComponent"
+import MovieToGeussClues from "./MovieToGeussClues"
+import chooseRandomMovie from "../services/chooseRandomMovie"
 
 export default function App(){
     const API_BASE_URL = `https://www.omdbapi.com/?apikey=${import.meta.env.VITE_OMDB_API_KEY}&`
@@ -8,13 +11,18 @@ export default function App(){
     const [movieSelected, setMovieSelected] = useState()
     const [moviesFound, setMoviesFound] = useState([])
     const [movieClues, setMovieClues] = useState()
+    const [movieToGuess, setMovieToGuess] = useState()
+    const [selectValue, setSelectValue] = useState("0")
     const [searchCache, setSearchCache] = useState({})
     const [detailsCache, setDetailsCache] = useState({})
 
     const handleSelectionChange = ((e) => {
-        const separateIndex = e.target.value.split('index-')
+        const value = e.target.value
+        setSelectValue(value)
+        const separateIndex = value.split('index-')
         const indexNum = Number(separateIndex[separateIndex.length - 1])
-        setMovieSelected(moviesFound[indexNum])
+        setMovieSelected(moviesFound[indexNum - 1])
+        console.log("Movie selected changed to:", moviesFound[indexNum - 1])
     })
 
     useEffect(() => {
@@ -31,8 +39,9 @@ export default function App(){
 
 
         console.log("fetching movie or keyword")
-        fetch(`${API_BASE_URL}s=${movieToSearch}`)
+        fetch(`${API_BASE_URL}s=${movieToSearch}&type=movie`)
             .then(response => {
+                console.log("calling API for movie search with term:", movieToSearch)
                 if(!response.ok){
                     throw new Error('Error fetching Movie')
                 }
@@ -60,18 +69,19 @@ export default function App(){
     }, [movieToSearch])
 
     useEffect(() => {
-        if (!movieSelected?.imdbID) return
+        if (!movieToGuess?.imdbID) return
 
-        const imdbID = movieSelected.imdbID
+        const imdbID = movieToGuess.imdbID
 
         if (detailsCache[imdbID]) {
             console.log("Usando cache de detalles:", imdbID)
             return;
         }
 
-        console.log(`fetching detailed movie info for ${movieSelected.Title}`)
+        console.log(`fetching detailed movie info for ${movieToGuess.Title}`)
         fetch(`${API_BASE_URL}i=${imdbID}`)
             .then(response => {
+                console.log("calling API for movie details with imdbID:", imdbID)
                 console.log(response)
                 if(!response.ok){
                     throw new Error('Error fetching Movie')
@@ -95,32 +105,51 @@ export default function App(){
                 console.error('Error:', e)
             })
 
-    }, [movieSelected])
+    }, [movieToGuess])
+
+    useEffect(() => {
+        if (moviesFound && moviesFound.length > 0) {
+            const randomMovie = chooseRandomMovie(moviesFound)
+            setMovieToGuess(randomMovie)
+            setSelectValue("0")
+            console.log("Movie to guess set to:", randomMovie)
+        }
+    }, [moviesFound])
 
     return (
     <main>
         <h1>Movie Search App</h1>
         <form
+            name="movie-search-form"
+            id="movie-search-form-id"
             onSubmit={(e) => {
             e.preventDefault()
             const inputValue = e.target.elements.search.value.trim().toLowerCase()
             if (inputValue) setMovieToSearch(inputValue)
             }}
         >
-            <input name="search" placeholder="Buscar película..." />
-            <button type="submit">Buscar</button>
+            <input id="search-input" name="search" placeholder="Buscar película..." />
+            <button id="search-by-word-button" type="submit">Buscar</button>
         </form>
         <hr></hr>
         {moviesFound && moviesFound.length > 0 ? (
             <section>
-                <select defaultValue={"1"} onChange={handleSelectionChange}>
-                    <option disabled value="1"> -- select an option -- </option>
-                {moviesFound.map((m, i)=>(                    
-                    <option key = {`${m.Title}-${m.Year}-${i + 1}`} value={`${m.Title} - ${m.Year} index-${i + 1}`}>{`${m.Title} - ${m.Year}`}</option>
-                ))}
-                </select>
+                {movieClues &&
+                    <MovieToGeussClues movieClues={movieClues}></MovieToGeussClues>
+                }
+                <MoviesFoundSelectComponent moviesFound={moviesFound} handleSelectionChange={handleSelectionChange} selectedValue={selectValue}></MoviesFoundSelectComponent>
+                <hr></hr>
                 {movieSelected &&
                     <MovieSelectedComponent movieSelected={movieSelected}></MovieSelectedComponent>
+                }
+                {movieSelected === undefined &&
+                    <p>Please select a movie from the dropdown</p>
+                }
+                {movieSelected?.imdbID === movieToGuess?.imdbID ? (
+                        <h2>Congratulations! You guessed the movie!</h2>
+                    ) : (
+                        <h2>Try to guess the selected movie!</h2>
+                    )
                 }
             </section>
         ) : (<h2>No Movie Found!!</h2>)
