@@ -1,6 +1,5 @@
-import { useState, useEffect, useCallback  } from "react"
-import MovieSelectedComponent from "./MovieSelectedComponent"
-import MoviesFoundSelectComponent from "./MoviesFoundSelectComponent"
+import { useState, useEffect } from "react"
+import MovieSelectionContainer from "./MovieSelectionContainer"
 import MovieToGeussClues from "./MovieToGeussClues"
 import chooseRandomMovie from "../services/chooseRandomMovie"
 
@@ -8,35 +7,21 @@ export default function App(){
     const API_BASE_URL = `https://www.omdbapi.com/?apikey=${import.meta.env.VITE_OMDB_API_KEY}&`
 
     const [movieToSearch, setMovieToSearch] = useState('')
-    const [movieSelected, setMovieSelected] = useState()
     const [moviesFound, setMoviesFound] = useState([])
     const [movieClues, setMovieClues] = useState()
     const [movieToGuess, setMovieToGuess] = useState()
-    const [selectValue, setSelectValue] = useState("0")
     const [searchCache, setSearchCache] = useState({})
     const [detailsCache, setDetailsCache] = useState({})
-
-    const handleSelectionChange = ((e) => {
-        const value = e.target.value
-        setSelectValue(value)
-        const separateIndex = value.split('index-')
-        const indexNum = Number(separateIndex[separateIndex.length - 1])
-        setMovieSelected(moviesFound[indexNum - 1])
-        console.log("Movie selected changed to:", moviesFound[indexNum - 1])
-    })
 
     useEffect(() => {
         if (!movieToSearch) return;
 
-        setMovieSelected()
-
         if (searchCache[movieToSearch]) {
         console.log("Usando cache para:", movieToSearch);
         setMoviesFound(searchCache[movieToSearch]);
-        //setMovieSelected(searchCache[movieToSearch][0]);
+
         return;
         }
-
 
         console.log("fetching movie or keyword")
         fetch(`${API_BASE_URL}s=${movieToSearch}&type=movie`)
@@ -53,7 +38,7 @@ export default function App(){
                     const movies = data.Search
                     setMoviesFound(movies)
                     console.log(movies)
-                    //setMovieSelected(movies[0])
+
                     setSearchCache(prev => ({
                         ...prev,
                         [movieToSearch]: data.Search
@@ -111,7 +96,6 @@ export default function App(){
         if (moviesFound && moviesFound.length > 0) {
             const randomMovie = chooseRandomMovie(moviesFound)
             setMovieToGuess(randomMovie)
-            setSelectValue("0")
             console.log("Movie to guess set to:", randomMovie)
         }
     }, [moviesFound])
@@ -135,22 +119,12 @@ export default function App(){
         {moviesFound && moviesFound.length > 0 ? (
             <section>
                 {movieClues &&
-                    <MovieToGeussClues movieClues={movieClues}></MovieToGeussClues>
+                    <MovieToGeussClues movieClues={movieClues} />
                 }
-                <MoviesFoundSelectComponent moviesFound={moviesFound} handleSelectionChange={handleSelectionChange} selectedValue={selectValue}></MoviesFoundSelectComponent>
-                <hr></hr>
-                {movieSelected &&
-                    <MovieSelectedComponent movieSelected={movieSelected}></MovieSelectedComponent>
-                }
-                {movieSelected === undefined &&
-                    <p>Please select a movie from the dropdown</p>
-                }
-                {movieSelected?.imdbID === movieToGuess?.imdbID ? (
-                        <h2>Congratulations! You guessed the movie!</h2>
-                    ) : (
-                        <h2>Try to guess the selected movie!</h2>
-                    )
-                }
+                <MovieSelectionContainer 
+                    moviesFound={moviesFound} 
+                    movieToGuess={movieToGuess} 
+                />
             </section>
         ) : (<h2>No Movie Found!!</h2>)
         }
