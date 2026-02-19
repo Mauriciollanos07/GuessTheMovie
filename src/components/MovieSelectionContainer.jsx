@@ -23,7 +23,7 @@ export default function MovieSelectionContainer({ moviesFound, movieToGuess }) {
     }, [moviesFound])
 
     return (
-        <>
+        <div className="flex flex-col gap-4 mb-8">
             <MoviesFoundSelectComponent 
                 moviesFound={moviesFound} 
                 handleSelectionChange={handleSelectionChange} 
@@ -37,10 +37,10 @@ export default function MovieSelectionContainer({ moviesFound, movieToGuess }) {
                 <p>Please select a movie from the dropdown</p>
             )}
             {movieSelected?.imdbID === movieToGuess?.imdbID ? (
-                <h2>Congratulations! You guessed the movie!</h2>
+                <h2 className="text-4xl text-center">Congratulations! You guessed the movie!</h2>
             ) : (
-                <h2>Try to guess the selected movie!</h2>
+                <h2 className="text-4xl text-center">Try to guess the selected movie!</h2>
             )}
-        </>
+        </div>
     )
 }

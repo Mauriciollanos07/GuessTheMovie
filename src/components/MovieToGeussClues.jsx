@@ -50,14 +50,36 @@ export default function MovieToGeussClues({movieClues}) {
     }
 
     if (!movieAvailable) {
-        return <div>No clues available</div>
+        return (
+            <div className="flex items-center justify-center p-8 bg-gray-100 rounded-lg">
+                <p className="text-gray-600 text-lg">No clues available</p>
+            </div>
+        )
     }
 
     return (
-        <div>
-            <h2>Clues for the movie to guess:</h2>
-            <h3>{clueDisplayKey}: {clueToshow}</h3>
-            <button onClick={() => tryOtherClue()}>Get New Clue</button>
+        <div className="max-w-md mx-auto bg-orange-100 rounded-xl shadow-lg p-6 space-y-4 m-3.5">
+            <h2 className="text-2xl font-bold text-gray-800 text-center mb-4">
+                Clues for the movie to guess:
+            </h2>
+            
+            <div className="bg-blue-50 border-l-4 border-red-600 p-4 rounded font-extrabold">
+                <h3 className="text-lg font-semibold text-orange-600 mb-2">
+                    {clueDisplayKey}
+                </h3>
+                <p className="text-gray-700 leading-relaxed font-bold">
+                    {clueToshow}
+                </p>
+            </div>
+            
+            <button 
+                onClick={() => tryOtherClue()}
+                className="w-full bg-orange-800 hover:bg-red-700 text-white font-medium py-2 px-4 
+                            rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2
+                            focus:ring-blue-500 focus:ring-offset-2 cursor-pointer"
+            >
+                Get New Clue
+            </button>
         </div>
     )
 }

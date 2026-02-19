@@ -1,6 +1,9 @@
 export default function MoviesFoundSelectComponent({moviesFound, handleSelectionChange, selectedValue}) {
     return (
-        <div>
+        <div className="mb-4 m-3.5">
+            <label htmlFor="movies-found-select" className="block mb-2 font-medium text-gray-400">
+                Select a movie from the found results:
+            </label>
             <select value={selectedValue} onChange={handleSelectionChange} id="movies-found-select">
                 <option disabled value="0"> -- select an option -- </option>
                 {moviesFound.map((m, i)=>(                    

@@ -101,9 +101,10 @@ export default function App(){
     }, [moviesFound])
 
     return (
-    <main>
-        <h1>Movie Search App</h1>
+    <main className="flex flex-col p-4 font-mono text-orange-100 bg-linear-270 from-red-950 via-red-900 to-red-950 min-h-screen">
+        <h1 className="text-orange-100 text-7xl text-center">Movie Search App</h1>
         <form
+            className="flex items-center justify-center gap-2 my-4 bg-orange-100 p-4 rounded-lg"
             name="movie-search-form"
             id="movie-search-form-id"
             onSubmit={(e) => {
@@ -112,8 +113,14 @@ export default function App(){
             if (inputValue) setMovieToSearch(inputValue)
             }}
         >
-            <input id="search-input" name="search" placeholder="Buscar película..." />
-            <button id="search-by-word-button" type="submit">Buscar</button>
+            <input className="bg-red-200 text-red-900 p-1" 
+                    id="search-input" name="search" placeholder="Buscar película..." />
+            <button className="bg-orange-800 text-orange-300 border-orange-300 border-2 p-1.5
+                                hover:bg-orange-300 hover:text-orange-800 cursor-pointer"
+                    id="search-by-word-button" 
+                    type="submit">
+                        Buscar
+            </button>
         </form>
         <hr></hr>
         {moviesFound && moviesFound.length > 0 ? (
