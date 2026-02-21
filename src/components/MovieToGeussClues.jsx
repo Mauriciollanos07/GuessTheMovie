@@ -58,7 +58,7 @@ export default function MovieToGeussClues({movieClues}) {
     }
 
     return (
-        <div className="max-w-md mx-auto bg-orange-100 rounded-xl shadow-lg p-6 space-y-4 m-3.5">
+        <div className="max-w-1/2 mx-auto bg-orange-100 rounded-xl shadow-lg p-10 space-y-4 m-3.5">
             <h2 className="text-2xl font-bold text-gray-800 text-center mb-4">
                 Clues for the movie to guess:
             </h2>

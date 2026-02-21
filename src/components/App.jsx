@@ -1,55 +1,42 @@
 import { useState, useEffect } from "react"
 import MovieSelectionContainer from "./MovieSelectionContainer"
 import MovieToGeussClues from "./MovieToGeussClues"
-import chooseRandomMovie from "../services/chooseRandomMovie"
+import { chooseRandomMovie, chooseWrongMovies } from "../services/chooseRandomMovie"
+import { searchMovies, getMovieDetails } from "../services/movieApi"
 
 export default function App(){
-    const API_BASE_URL = `https://www.omdbapi.com/?apikey=${import.meta.env.VITE_OMDB_API_KEY}&`
-
     const [movieToSearch, setMovieToSearch] = useState('')
     const [moviesFound, setMoviesFound] = useState([])
     const [movieClues, setMovieClues] = useState()
     const [movieToGuess, setMovieToGuess] = useState()
     const [searchCache, setSearchCache] = useState({})
     const [detailsCache, setDetailsCache] = useState({})
+    const [wrongMovies, setWrongMovies] = useState([])
 
     useEffect(() => {
+        console.log("movieToSearch changed to:", movieToSearch)
         if (!movieToSearch) return;
 
         if (searchCache[movieToSearch]) {
-        console.log("Usando cache para:", movieToSearch);
-        setMoviesFound(searchCache[movieToSearch]);
-
-        return;
+            console.log("Usando cache para:", movieToSearch);
+            setMoviesFound(searchCache[movieToSearch]);
+            return;
         }
 
         console.log("fetching movie or keyword")
-        fetch(`${API_BASE_URL}s=${movieToSearch}&type=movie`)
-            .then(response => {
+        searchMovies(movieToSearch)
+            .then(movies => {
                 console.log("calling API for movie search with term:", movieToSearch)
-                if(!response.ok){
-                    throw new Error('Error fetching Movie')
-                }
-                return response.json()
+                setMoviesFound(movies)
+                console.log(movies)
+                setSearchCache(prev => ({
+                    ...prev,
+                    [movieToSearch]: movies
+                }))
             })
-            .then(data => {
-                console.log(data)
-                if(data.Response === 'True'){
-                    const movies = data.Search
-                    setMoviesFound(movies)
-                    console.log(movies)
-
-                    setSearchCache(prev => ({
-                        ...prev,
-                        [movieToSearch]: data.Search
-                    }))
-                }else{
-                    setMoviesFound([])
-                    throw new Error('No movies found')
-                }
-            })
-            .catch((e)=>{
+            .catch((e) => {
                 console.error('Error:', e)
+                setMoviesFound([])
             })
     }, [movieToSearch])
 
@@ -64,30 +51,19 @@ export default function App(){
         }
 
         console.log(`fetching detailed movie info for ${movieToGuess.Title}`)
-        fetch(`${API_BASE_URL}i=${imdbID}`)
-            .then(response => {
-                console.log("calling API for movie details with imdbID:", imdbID)
-                console.log(response)
-                if(!response.ok){
-                    throw new Error('Error fetching Movie')
-                }
-                return response.json()
-            })
+        getMovieDetails(imdbID)
             .then(data => {
-                if(!data){
-                    setMovieClues()
-                    throw new Error('Movie not found by imdbID')
-                }else{
-                    setMovieClues(data)
-                    setDetailsCache(prev => ({
-                        ...prev,
-                        [imdbID]: data
-                    }))
-                    console.log(data)
-                }
+                console.log("calling API for movie details with imdbID:", imdbID)
+                setMovieClues(data)
+                setDetailsCache(prev => ({
+                    ...prev,
+                    [imdbID]: data
+                }))
+                console.log(data)
             })
-            .catch((e)=>{
+            .catch((e) => {
                 console.error('Error:', e)
+                setMovieClues()
             })
 
     }, [movieToGuess])
@@ -97,6 +73,8 @@ export default function App(){
             const randomMovie = chooseRandomMovie(moviesFound)
             setMovieToGuess(randomMovie)
             console.log("Movie to guess set to:", randomMovie)
+            setWrongMovies(chooseWrongMovies(moviesFound, randomMovie, 4))
+            console.log("Wrong movies set to:", wrongMovies)
         }
     }, [moviesFound])
 
@@ -130,7 +108,8 @@ export default function App(){
                 }
                 <MovieSelectionContainer 
                     moviesFound={moviesFound} 
-                    movieToGuess={movieToGuess} 
+                    movieToGuess={movieToGuess}
+                    wrongMovies={wrongMovies}
                 />
             </section>
         ) : (<h2>No Movie Found!!</h2>)

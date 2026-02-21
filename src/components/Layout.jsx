@@ -29,7 +29,7 @@ export default function Layout({ children }) {
             <footer className="bg-gray-800 text-white mt-auto">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
                     <p className="text-center text-gray-400">
-                        © 2024 Movie Guessing Game. Built with React & Tailwind CSS.
+                        © 2026 Movie Guessing Game. Built with React & Tailwind CSS.
                     </p>
                 </div>
             </footer>
