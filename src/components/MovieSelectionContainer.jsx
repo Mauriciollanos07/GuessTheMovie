@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import MovieSelectedComponent from "./MovieSelectedComponent"
 //import MoviesFoundSelectComponent from "./MoviesFoundSelectComponent"
 import MoviesOptionsButtons from "./MoviesOptionsButtons"
@@ -7,6 +7,18 @@ export default function MovieSelectionContainer({ moviesFound, movieToGuess, wro
     const [movieSelected, setMovieSelected] = useState()
     const [selectValue, setSelectValue] = useState("0")
     const allMoviesToSelect = movieToGuess ? [movieToGuess, ...wrongMovies] : wrongMovies
+    shuffleArray(allMoviesToSelect)
+
+    function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        // Generate a random index from 0 to i (inclusive)
+        const j = Math.floor(Math.random() * (i + 1));
+
+        // Swap elements at indices i and j
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+    }
 
     // Handle selection change from dropdown
     const handleSelectionChange = (e) => {
@@ -33,15 +45,14 @@ export default function MovieSelectionContainer({ moviesFound, movieToGuess, wro
     return (
         <div className="flex flex-col gap-4 mb-8">
             {movieSelected === undefined && (
-                <h2 className="text-center font-bold text-xl m-4">Please select a movie from the options below</h2>
+                <h2 className="text-4xl text-center">Try to guess the correct movie!</h2>
             )}
-            <hr />
-            <section className="flex flex-wrap gap-4 align-items-center justify-center m-4">
-                <MoviesOptionsButtons allMoviesToSelect={allMoviesToSelect} handleOptionClick={handleOptionClick} />
-            </section>
-
             {!movieSelected ? (
-                <h2 className="text-4xl text-center">Try to guess the selected movie!</h2>
+                <div>
+                <section className="flex flex-wrap gap-4 align-items-center justify-center m-4">
+                    <MoviesOptionsButtons allMoviesToSelect={allMoviesToSelect} handleOptionClick={handleOptionClick} />
+                </section>
+                </div>
             ) : movieSelected.imdbID === movieToGuess.imdbID ? (
                 <div>
                     <h2 className="text-4xl text-center text-green-600">Congratulations! You guessed the movie!</h2>

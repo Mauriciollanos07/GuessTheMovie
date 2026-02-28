@@ -1,8 +1,8 @@
 const API_BASE_URL = `https://www.omdbapi.com/?apikey=${import.meta.env.VITE_OMDB_API_KEY}&`
 
-export async function searchMovies(searchTerm) {
-    const response = await fetch(`${API_BASE_URL}s=${searchTerm}&type=movie`)
-    
+export async function searchMovies(searchTerm, type='movie') {
+    const response = await fetch(`${API_BASE_URL}s=${searchTerm}&type=${type}`)
+
     if (!response.ok) {
         throw new Error('Error fetching movies')
     }
