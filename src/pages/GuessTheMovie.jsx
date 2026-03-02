@@ -2,26 +2,32 @@ import { useState, useEffect } from 'react'
 import MovieSelectionContainer from '../components/MovieSelectionContainer'
 import MovieToGeussClues from '../components/MovieToGeussClues'
 import BackToHome from '../components/BackToHome'
-import SearchInput from '../components/SearchInput'
+import GameQueryInput from '../components/GameQueryInput'
+import PlayersDisplay from '../components/PlayersDisplay'
 import { chooseRandomMovie, chooseWrongMovies } from '../services/chooseRandomMovie'
 import { useApi } from '../contexts/ApiContext'
+import { useGame } from '../contexts/GameContext'
 import PlayAgainButton from '../components/PlayAgainButton'
 
 export default function GuessTheMovie() {
     const { searchMoviesWithCache, getMovieDetailsWithCache, searchMovieOfTheNightWithCache, getMovieOfTheNightDetailsWithCache } = useApi()
-    const [movieToSearch, setMovieToSearch] = useState('')
-    const [moviesFound, setMoviesFound] = useState([])
-    const [movieClues, setMovieClues] = useState()
-    const [movieToGuess, setMovieToGuess] = useState()
+    const { gameOn, startGame, endGame, players } = useGame()
+    const [movieToSearch, setMovieToSearch] = useState('') // parameter for querying the API, changes when user submits search form, triggers moviesFound useEffect
+    const [moviesFound, setMoviesFound] = useState([]) // list of movies returned from API based on movieToSearch, changes when movieToSearch changes, triggers movieToGuess useEffect
+    const [movieClues, setMovieClues] = useState() // details of the movieToGuess, used to display clues, changes when movieToGuess changes
+    const [movieToGuess, setMovieToGuess] = useState() // the randomly selected movie from moviesFound that players have to guess, changes when moviesFound changes, triggers movieClues useEffect
     const [wrongMovies, setWrongMovies] = useState([])
     const [apiUsed, setApiUsed] = useState("OMDB")
     const [inputDisabled, setInputDisabled] = useState(false)
     const [loading, setLoading] = useState(false)
+    const [queryStage, setQueryStage] = useState(false) // if players started game and are making their query
+    const [guessStage, setGuessStage] = useState(false) // after all player made their query and is time to guess
 
+    // Handle movie search when movieToSearch (A NEW QUERY) changes
     useEffect(() => {
 
         if (!movieToSearch) return
-
+        // handle search based on which API is being used
         if (apiUsed === "OMDB") {
             setLoading(true)
             const params = JSON.parse(movieToSearch)
@@ -45,6 +51,7 @@ export default function GuessTheMovie() {
         }
     }, [movieToSearch])
 
+    // Handle fetching clues when a new movieToGuess is set
     useEffect(() => {
         if (!movieToGuess?.imdbID) return
 
@@ -74,6 +81,7 @@ export default function GuessTheMovie() {
         }
     }, [movieToGuess])
 
+    // When moviesFound changes, randomly select one as the movieToGuess and set wrongMovies
     useEffect(() => {
         if (moviesFound?.length > 0) {
             const randomMovie = chooseRandomMovie(moviesFound)
@@ -82,6 +90,7 @@ export default function GuessTheMovie() {
         }
     }, [moviesFound])
 
+    // Don't allow new searches while a movieToGuess is set (a game round is active)
     useEffect(() => {
         if (movieToGuess) {
             setInputDisabled(true)
@@ -90,6 +99,7 @@ export default function GuessTheMovie() {
         }
     }, [movieToGuess])
 
+    // handle search form submission (trigger useEffect)
     const handleSearch = (e) => {
         e.preventDefault()
         
@@ -111,12 +121,19 @@ export default function GuessTheMovie() {
         }
     }
 
+    // Clear all states for a new game round
     const handlePlayAgain = () => {
         setMovieToSearch('')
         setMoviesFound([])
         setMovieClues()
         setMovieToGuess()
         setWrongMovies([])
+    }
+
+    // handle end game button click: reset game and return to player setup
+    const handleEndGame = () => {
+        handlePlayAgain()
+        endGame()
     }
 
     return (
@@ -126,54 +143,46 @@ export default function GuessTheMovie() {
                 <h1 className="bg-linear-to-r from-orange-300 via-orange-200 to-orange-300 bg-clip-text font-extrabold text-6xl text-transparent m-5">WHICH IS IT!?</h1>
                 <div className="w-32"></div>
             </div>
-            <fieldset>
-                <legend className="text-orange-300 mb-2 font-bold text-center text-lg">SELECT API</legend>
-                <div className="flex gap-4 justify-center">
-                    <label className="flex items-center gap-2">
-                        <input 
-                            type="radio"
-                            name="api"
-                            value="OMDB"
-                            checked={apiUsed === "OMDB"}
-                            onChange={() => setApiUsed("OMDB")}
-                        />
-                        OMDB API
-                    </label>
-                    <label className="flex items-center gap-2">
-                        <input 
-                            type="radio"
-                            name="api"
-                            value="MOVIEOFTHENIGHT"
-                            checked={apiUsed === "MOVIEOFTHENIGHT"}
-                            onChange={() => setApiUsed("MOVIEOFTHENIGHT")}
-                        />
-                        MOVIEOFTHENIGHT API
-                    </label>
-                </div>
-            </fieldset>
+            <PlayersDisplay />
             
-            <SearchInput
-                onSubmit={handleSearch}
-                placeholder="Search by word..."
-                buttonText="Search"
-                isDisabled={inputDisabled}
-                apiType={apiUsed}
-                loading={loading}
-            />
-            
-            {moviesFound?.length > 0 ? (
-                <section>
-                    {movieClues && <MovieToGeussClues movieClues={movieClues} />}
-                    <MovieSelectionContainer 
-                        moviesFound={moviesFound} 
-                        movieToGuess={movieToGuess}
-                        wrongMovies={wrongMovies}
-                    />
-                </section>
+            {!gameOn ? (
+                <button 
+                    onClick={startGame}
+                    className="bg-orange-500 hover:bg-orange-600 px-6 py-3 rounded-lg font-bold text-xl transition-colors mx-auto block my-8 cursor-pointer"
+                >
+                    START GAME
+                </button>
             ) : (
-                <h2>No Movie Found!!</h2>
+                <>
+                    <GameQueryInput
+                        onSubmit={handleSearch}
+                        apiUsed={apiUsed}
+                        setApiUsed={setApiUsed}
+                        isDisabled={inputDisabled}
+                        loading={loading}
+                    />
+                    
+                    {moviesFound?.length > 0 ? (
+                        <section>
+                            {movieClues && <MovieToGeussClues movieClues={movieClues} />}
+                            <MovieSelectionContainer 
+                                moviesFound={moviesFound} 
+                                movieToGuess={movieToGuess}
+                                wrongMovies={wrongMovies}
+                            />
+                        </section>
+                    ) : (
+                        <h2>No Movie Found!!</h2>
+                    )}
+                    <PlayAgainButton onClick={handlePlayAgain} />
+                    <button 
+                        onClick={handleEndGame}
+                        className="bg-red-500 hover:bg-red-600 px-6 py-3 rounded-lg font-bold transition-colors mx-auto block mt-4 cursor-pointer"
+                    >
+                        END GAME
+                    </button>
+                </>
             )}
-            <PlayAgainButton onClick={handlePlayAgain} />
         </main>
     )
 }
