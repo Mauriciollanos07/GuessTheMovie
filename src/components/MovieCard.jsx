@@ -4,7 +4,7 @@ export default function MovieCard({ movie, handleOptionClick }) {
     return (
         <button
             onClick={() => handleOptionClick(movie.imdbID)}
-            className="relative w-48 h-72 overflow-hidden rounded-lg border-2 border-orange-300 
+            className="relative w-[80vw] h-[15vh] md:w-48 md:h-72 overflow-hidden rounded-lg border-2 border-orange-300 
                        hover:border-orange-100 hover:scale-105 transition-transform cursor-pointer"
         >
             <img

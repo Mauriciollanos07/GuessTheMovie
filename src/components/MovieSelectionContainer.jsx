@@ -3,9 +3,9 @@ import MovieSelectedComponent from "./MovieSelectedComponent"
 //import MoviesFoundSelectComponent from "./MoviesFoundSelectComponent"
 import MoviesOptionsButtons from "./MoviesOptionsButtons"
 
-export default function MovieSelectionContainer({ moviesFound, movieToGuess, wrongMovies }) {
+export default function MovieSelectionContainer({ moviesFound, movieToGuess, wrongMovies, onNextTurn }) {
     const [movieSelected, setMovieSelected] = useState()
-    const [selectValue, setSelectValue] = useState("0")
+    const [onFeedback, setOnFeedback] = useState(false)
     const allMoviesToSelect = movieToGuess ? [movieToGuess, ...wrongMovies] : wrongMovies
     shuffleArray(allMoviesToSelect)
 
@@ -20,26 +20,16 @@ export default function MovieSelectionContainer({ moviesFound, movieToGuess, wro
     return array;
     }
 
-    // Handle selection change from dropdown
-    const handleSelectionChange = (e) => {
-        const value = e.target.value
-        setSelectValue(value)
-        const separateIndex = value.split('index-')
-        const indexNum = Number(separateIndex[separateIndex.length - 1])
-        setMovieSelected(allMoviesToSelect[indexNum - 1])
-        console.log("Movie selected changed to:", allMoviesToSelect[indexNum - 1])
-    }
-
     const handleOptionClick = (movieImdbId) => {
         const selectedMovie = allMoviesToSelect.find(movie => movie.imdbID === movieImdbId)
         setMovieSelected(selectedMovie)
+        setOnFeedback(true)
         console.log("Movie selected changed to:", selectedMovie)
     }
 
     // clear selection if moviesFound changes
     useEffect(() => {
         setMovieSelected(undefined)
-        setSelectValue("0")
     }, [moviesFound])
 
     return (
@@ -53,15 +43,17 @@ export default function MovieSelectionContainer({ moviesFound, movieToGuess, wro
                     <MoviesOptionsButtons allMoviesToSelect={allMoviesToSelect} handleOptionClick={handleOptionClick} />
                 </section>
                 </div>
-            ) : movieSelected.imdbID === movieToGuess.imdbID ? (
+            ) : movieSelected.imdbID === movieToGuess.imdbID && onFeedback ? (
                 <div>
-                    <h2 className="text-4xl text-center text-green-600">Congratulations! You guessed the movie!</h2>
+                    <h2 className="text-4xl text-center text-green-600">Congratulations! You guessed the movie! You get 10 Points</h2>
                     <MovieSelectedComponent movieSelected={movieSelected} />
+                    <button onClick={() => { setOnFeedback(false); onNextTurn?.(true); }} className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded mt-4 block mx-auto">Continue</button>
                 </div>
             ) : (
                 <div>
-                    <h2 className="text-4xl text-center text-red-600">Wrong guess! Try again!</h2>
+                    <h2 className="text-4xl text-center text-red-600">Wrong guess! You don't get Points</h2>
                     <MovieSelectedComponent movieSelected={movieSelected} />
+                    <button onClick={() => { setOnFeedback(false); onNextTurn?.(false); }} className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded mt-4 block mx-auto">Continue</button>
                 </div>
             )}
         </div>

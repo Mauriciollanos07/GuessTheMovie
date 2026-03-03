@@ -11,97 +11,79 @@ import PlayAgainButton from '../components/PlayAgainButton'
 
 export default function GuessTheMovie() {
     const { searchMoviesWithCache, getMovieDetailsWithCache, searchMovieOfTheNightWithCache, getMovieOfTheNightDetailsWithCache } = useApi()
-    const { gameOn, startGame, endGame, players } = useGame()
-    const [movieToSearch, setMovieToSearch] = useState('') // parameter for querying the API, changes when user submits search form, triggers moviesFound useEffect
-    const [moviesFound, setMoviesFound] = useState([]) // list of movies returned from API based on movieToSearch, changes when movieToSearch changes, triggers movieToGuess useEffect
-    const [movieClues, setMovieClues] = useState() // details of the movieToGuess, used to display clues, changes when movieToGuess changes
-    const [movieToGuess, setMovieToGuess] = useState() // the randomly selected movie from moviesFound that players have to guess, changes when moviesFound changes, triggers movieClues useEffect
-    const [wrongMovies, setWrongMovies] = useState([])
+    const { gameOn, startGame, endGame, players, updateScore } = useGame()
+    const [movieToSearch, setMovieToSearch] = useState('')
     const [apiUsed, setApiUsed] = useState("OMDB")
-    const [inputDisabled, setInputDisabled] = useState(false)
     const [loading, setLoading] = useState(false)
-    const [queryStage, setQueryStage] = useState(false) // if players started game and are making their query
-    const [guessStage, setGuessStage] = useState(false) // after all player made their query and is time to guess
+    const [queryStack, setQueryStack] = useState([])
+    const [currentGuessIndex, setCurrentGuessIndex] = useState(0)
+    const [queryProblem, setQueryProblem] = useState(false)
 
-    // Handle movie search when movieToSearch (A NEW QUERY) changes
+    // Unified query processing: search → movies → details → add to queryStack
     useEffect(() => {
-
         if (!movieToSearch) return
-        // handle search based on which API is being used
-        if (apiUsed === "OMDB") {
+
+        const processQuery = async () => {
             setLoading(true)
-            const params = JSON.parse(movieToSearch)
-            searchMoviesWithCache(params.search, params.type)
-                .then(movies => setMoviesFound(movies))
-                .catch(e => {
-                    console.error('Error:', e)
-                    setMoviesFound([])
-                })
-                .finally(() => setLoading(false))
-        } else if (apiUsed === "MOVIEOFTHENIGHT") {
-            setLoading(true)
-            const filters = JSON.parse(movieToSearch)
-            searchMovieOfTheNightWithCache(filters)
-                .then(movies => setMoviesFound(movies))
-                .catch(e => {
-                    console.error('Error:', e)
-                    setMoviesFound([])
-                })
-                .finally(() => setLoading(false))
+            setQueryProblem(false)
+
+            try {
+                const queryParams = JSON.parse(movieToSearch)
+                let movies
+
+                // Step 1: Search for movies
+                if (apiUsed === "OMDB") {
+                    movies = await searchMoviesWithCache(queryParams.search, queryParams.type)
+                } else {
+                    movies = await searchMovieOfTheNightWithCache(queryParams)
+                }
+
+                if (!movies?.length) {
+                    setQueryProblem(true)
+                    return
+                }
+
+                // Step 2: Select random movie and wrong options
+                const movieToGuess = chooseRandomMovie(movies)
+                const wrongMovies = chooseWrongMovies(movies, movieToGuess, 4)
+
+                // Step 3: Fetch movie details
+                const clues = await getMovieDetailsWithCache(movieToGuess.imdbID)
+
+                // Step 4: Build query object and add to stack
+                const queryObject = {
+                    found: movies,
+                    toGuess: movieToGuess,
+                    wrong: wrongMovies,
+                    clues,
+                    queryInfo: queryParams,
+                    playerId: players[queryStack.length]?.id
+                }
+                console.log("Query processed successfully:", queryObject)
+
+                setQueryStack(prev => [...prev, queryObject])
+                setMovieToSearch('') // Reset for next query
+            } catch (error) {
+                console.error('Query processing error:', error)
+                setQueryProblem(true)
+            } finally {
+                setLoading(false)
+            }
         }
+
+        processQuery()
     }, [movieToSearch])
 
-    // Handle fetching clues when a new movieToGuess is set
+    // Shuffle queryStack when all players have queried
     useEffect(() => {
-        if (!movieToGuess?.imdbID) return
-
-        if (apiUsed === "OMDB") {
-            getMovieDetailsWithCache(movieToGuess.imdbID)
-                .then(data => setMovieClues(data))
-                .catch(e => {
-                    console.error('Error:', e)
-                    setMovieClues()
-                })
-        } else if (apiUsed === "MOVIEOFTHENIGHT") {
-            // Temporarily using OMDB for details until MovieOfTheNight details are fixed
-            getMovieDetailsWithCache(movieToGuess.imdbID)
-                .then(data => setMovieClues(data))
-                .catch(e => {
-                    console.error('Error:', e)
-                    setMovieClues()
-                })
-            
-            // TODO: Re-enable when MovieOfTheNight details API is working
-            // getMovieOfTheNightDetailsWithCache(movieToGuess.imdbID)
-            //     .then(data => setMovieClues(data))
-            //     .catch(e => {
-            //         console.error('Error:', e)
-            //         setMovieClues()
-            //     })
+        if (queryStack.length === players.length && queryStack.length > 0) {
+            setQueryStack(prev => [...prev].sort(() => Math.random() - 0.5))
         }
-    }, [movieToGuess])
+    }, [queryStack.length, players.length])
 
-    // When moviesFound changes, randomly select one as the movieToGuess and set wrongMovies
-    useEffect(() => {
-        if (moviesFound?.length > 0) {
-            const randomMovie = chooseRandomMovie(moviesFound)
-            setMovieToGuess(randomMovie)
-            setWrongMovies(chooseWrongMovies(moviesFound, randomMovie, 4))
-        }
-    }, [moviesFound])
-
-    // Don't allow new searches while a movieToGuess is set (a game round is active)
-    useEffect(() => {
-        if (movieToGuess) {
-            setInputDisabled(true)
-        }else{
-            setInputDisabled(false)
-        }
-    }, [movieToGuess])
-
-    // handle search form submission (trigger useEffect)
     const handleSearch = (e) => {
         e.preventDefault()
+        if (loading) return
         
         if (apiUsed === "OMDB") {
             const inputValue = e.target.elements.search.value.trim().toLowerCase()
@@ -121,13 +103,26 @@ export default function GuessTheMovie() {
         }
     }
 
-    // Clear all states for a new game round
+    // handle continue button (in guess stage) click: move to next guess or end game if all guesses done
+    const handleNextTurn = (isCorrect) => {
+        console.log(`Current index is: ${currentGuessIndex}, total queries: ${queryStack.length}, isCorrect: ${isCorrect}, players lenght is: ${players.length}`)
+        if (isCorrect) {
+            // TODO: Update score for current player
+            const currentPlayerId = players[currentGuessIndex]?.id
+            if (currentPlayerId !== undefined) {
+                updateScore(currentPlayerId)
+            }
+        }else{
+            // TODO: Handle wrong guess
+        }
+        setCurrentGuessIndex(prev => prev + 1)
+    }
+
     const handlePlayAgain = () => {
         setMovieToSearch('')
-        setMoviesFound([])
-        setMovieClues()
-        setMovieToGuess()
-        setWrongMovies([])
+        setQueryStack([])
+        setCurrentGuessIndex(0)
+        setQueryProblem(false)
     }
 
     // handle end game button click: reset game and return to player setup
@@ -152,37 +147,45 @@ export default function GuessTheMovie() {
                 >
                     START GAME
                 </button>
-            ) : (
-                <>
+            ) : queryStack.length < players.length ? (
+                <div>
+                    <h2 className="text-4xl text-center mb-4">{players[queryStack.length].name}, make your query!</h2>
                     <GameQueryInput
                         onSubmit={handleSearch}
                         apiUsed={apiUsed}
                         setApiUsed={setApiUsed}
-                        isDisabled={inputDisabled}
+                        isDisabled={loading}
                         loading={loading}
                     />
-                    
-                    {moviesFound?.length > 0 ? (
-                        <section>
-                            {movieClues && <MovieToGeussClues movieClues={movieClues} />}
-                            <MovieSelectionContainer 
-                                moviesFound={moviesFound} 
-                                movieToGuess={movieToGuess}
-                                wrongMovies={wrongMovies}
-                            />
-                        </section>
-                    ) : (
-                        <h2>No Movie Found!!</h2>
+                    {queryProblem && (
+                        <p className="text-red-500 text-center mt-4 text-xl font-bold">Problem with query. Try again!</p>
                     )}
+                </div>
+            ) : currentGuessIndex < queryStack.length ? (
+                <div>
+                    <h2 className="text-4xl text-center mb-4">{players[currentGuessIndex].name}, guess the movie!</h2>
+                    <MovieToGeussClues movieClues={queryStack[currentGuessIndex].clues} />
+                    <MovieSelectionContainer 
+                        moviesFound={queryStack[currentGuessIndex].found} 
+                        movieToGuess={queryStack[currentGuessIndex].toGuess}
+                        wrongMovies={queryStack[currentGuessIndex].wrong}
+                        onNextTurn={handleNextTurn}
+                    />
+                </div>
+            ) : (
+                <div>
+                    <h2 className="text-4xl text-center text-green-400 mb-4">Game Over!</h2>
                     <PlayAgainButton onClick={handlePlayAgain} />
-                    <button 
-                        onClick={handleEndGame}
-                        className="bg-red-500 hover:bg-red-600 px-6 py-3 rounded-lg font-bold transition-colors mx-auto block mt-4 cursor-pointer"
-                    >
-                        END GAME
-                    </button>
-                </>
+                </div>
             )}
+            {gameOn && (
+                <button 
+                    onClick={handleEndGame}
+                    className="bg-red-500 hover:bg-red-600 px-6 py-3 rounded-lg font-bold transition-colors mx-auto block mt-4 cursor-pointer"
+                >
+                    END GAME
+                </button>
+            )} 
         </main>
     )
 }
