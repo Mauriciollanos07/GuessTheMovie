@@ -14,21 +14,21 @@ export default function SearchInput({
             onSubmit={onSubmit}
         >
             {apiType === "OMDB" ? (
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-center md:gap-2">
                     <input 
-                        className="bg-orange-100/20 text-red-900 p-1 flex-1 max-w-md" 
+                        className="bg-orange-100/20 text-red-900 p-1 w-full md:flex-1 md:max-w-md" 
                         value={value}
                         onChange={onChange}
                         placeholder={placeholder}
                         name="search"
                         disabled={isDisabled}
                     />
-                    <select name="type" className="bg-orange-100/20 text-red-900 p-1">
+                    <select name="type" className="bg-orange-100/20 text-red-900 p-1 w-full md:w-auto">
                         <option value="movie">Movie</option>
                         <option value="series">Series</option>
                     </select>
                     <button 
-                        className="bg-orange-100 text-orange-800 border-orange-800 border-2 p-1.5 hover:bg-orange-300 hover:text-orange-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="bg-orange-100 text-orange-800 border-orange-800 border-2 p-1.5 hover:bg-orange-300 hover:text-orange-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed w-full md:w-auto"
                         type="submit"
                         disabled={loading || isDisabled}
                     >

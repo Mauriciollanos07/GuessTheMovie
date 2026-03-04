@@ -58,12 +58,12 @@ export default function MovieToGeussClues({movieClues}) {
     }
 
     return (
-        <div className="max-w-1/2 mx-auto bg-orange-100/80 rounded-xl shadow-lg p-10 space-y-4 m-3.5 border-t-8 border-b-8 border-orange-100/80 border-dashed">
+        <div className="w-[95vw] mx-auto md:max-w-[80vw] bg-orange-100/80 rounded-xl shadow-lg p-10 space-y-4 m-3.5 border-t-8 border-b-8 border-orange-100/80 border-dashed">
             <h2 className="text-2xl font-bold text-gray-800 text-center mb-4">
                 Clues for the movie to guess:
             </h2>
             
-            <div className="bg-blue-50 border-l-[2vw] border-red-600 p-4 rounded font-extrabold">
+            <div className="bg-blue-50 border-t-[2vh] md:border-t-0 md:border-l-[2vw] border-red-600 p-4 rounded font-extrabold">
                 <h3 className="text-lg font-semibold text-orange-600 mb-2">
                     {clueDisplayKey}
                 </h3>
