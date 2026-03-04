@@ -5,8 +5,8 @@ const client = new streamingAvailability.Client(new streamingAvailability.Config
     apiKey: RAPID_API_KEY
 }))
 
-export async function getShowById(imdbId) {
-    const data = await client.showsApi.getShow({ id: imdbId })
+    export async function getShowById(imdbId) {
+        const data = await client.showsApi.getShow({ id: imdbId })
 
     console.log("Data received from getShowById:", data)
     return data
