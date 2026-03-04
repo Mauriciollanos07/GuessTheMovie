@@ -73,15 +73,15 @@ export default function StreamingAvailability() {
                 </div>
             )}
 
-            {shows.length > 0 && (
-                <div>
-                    <MoviesOptionsButtons allMoviesToSelect={shows} handleOptionClick={handleSelection} />
+            {selected && (
+                <div className="my-6 justify-center flex">
+                    <ShowCard show={selected} />
                 </div>
             )}
 
-            {selected && (
-                <div className="mt-6">
-                    <ShowCard show={selected} />
+            {shows.length > 0 && (
+                <div>
+                    <MoviesOptionsButtons allMoviesToSelect={shows} handleOptionClick={handleSelection} />
                 </div>
             )}
 

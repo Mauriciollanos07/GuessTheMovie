@@ -1,6 +1,6 @@
 export default function ShowCard({ show, onClick }) {
     const Component = onClick ? 'button' : 'div'
-    
+
     return (
         <Component 
             onClick={onClick}
