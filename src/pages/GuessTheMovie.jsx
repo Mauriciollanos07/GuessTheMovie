@@ -135,7 +135,7 @@ export default function GuessTheMovie() {
         <main className="flex flex-col p-4 font-mono text-orange-100 bg-linear-270 from-red-950 via-red-900 to-red-950 min-h-screen">
             <div className="flex justify-between items-center my-[3vh]">
                 <BackToHome />
-                <h1 className="bg-linear-to-r from-orange-300 via-orange-200 to-orange-300 bg-clip-text font-extrabold text-6xl text-transparent m-5">WHICH IS IT!?</h1>
+                <h1 className="bg-linear-to-r from-orange-300 via-orange-200 to-orange-300 bg-clip-text font-extrabold text-6xl text-transparent m-5">MAKE YOUR GUESS!</h1>
                 <div className="w-32"></div>
             </div>
             <PlayersDisplay />
@@ -149,7 +149,7 @@ export default function GuessTheMovie() {
                 </button>
             ) : queryStack.length < players.length ? (
                 <div>
-                    <h2 className="text-4xl text-center mb-4">{players[queryStack.length].name}, make your query!</h2>
+                    <h2 className="text-4xl text-center mb-4 uppercase">{players[queryStack.length].name}, make your query!</h2>
                     <GameQueryInput
                         onSubmit={handleSearch}
                         apiUsed={apiUsed}
@@ -186,6 +186,9 @@ export default function GuessTheMovie() {
                     END GAME
                 </button>
             )} 
+            <p className='text-center font-[oswald] text-xl md:text-3xl tracking-wide uppercase my-[3vh]'>
+                Each player makes a query that will build the questions. Use OMDB to query by word in the title, or MOVIEOFTHENIGHT to filter by the different parameters shown, you can leave keyword and genre empty. Afterwards, each player will get one question based on their query or a query by an opponent, try to guess the movie!
+            </p>
         </main>
     )
 }

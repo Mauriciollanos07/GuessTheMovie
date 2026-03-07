@@ -5,7 +5,14 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        'poster': ['Bebas Neue', 'sans-serif'],
+        'anton': ['Anton', 'sans-serif'],
+        'oswald': ['Oswald', 'sans-serif'],
+        'barlow': ['Barlow Condensed', 'sans-serif'],
+      },
+    },
   },
   plugins: [],
 }

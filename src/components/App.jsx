@@ -33,7 +33,7 @@ export default function App() {
                 <span className="mx-2">|</span>
                 <a href="https://github.com/Mauriciollanos07" target="_blank" rel="noopener noreferrer" className='text-orange-300 hover:underline'>GitHub</a>
             </div>
-            &copy; {new Date().getFullYear()} Movie Search-Game. All rights reserved.
+            &copy; {new Date().getFullYear()} Movie Search-Game.
         </footer>
     </div>
 
