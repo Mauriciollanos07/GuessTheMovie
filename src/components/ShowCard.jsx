@@ -1,4 +1,4 @@
-export default function ShowCard({ show, onClick }) {
+export default function ShowCard({ show, onClick, country = 'us' }) {
     const Component = onClick ? 'button' : 'div'
 
     return (
@@ -18,11 +18,11 @@ export default function ShowCard({ show, onClick }) {
                         className="rounded mb-2 md:h-[35vh] object-cover"
                     />
                 )}
-                {show.streamingOptions?.us && (
+                {show.streamingOptions?.[country] && (
                     <div className="mt-2">
                         <p className="font-bold mb-1">Available on:</p>
                         <div className="flex flex-wrap gap-2">
-                            {show.streamingOptions.us.map((option, idx) => (
+                            {show.streamingOptions[country].map((option, idx) => (
                                 <span 
                                     key={idx}
                                     className="bg-orange-700 px-2 py-1 rounded text-xs"

@@ -4,14 +4,16 @@ import BackToHome from '../components/BackToHome'
 import SearchInput from '../components/SearchInput'
 import ShowCard from '../components/ShowCard'
 import MoviesOptionsButtons from "../components/MoviesOptionsButtons"
+import { SUPPORTED_COUNTRIES } from '../constants/countries'
 
 export default function StreamingAvailability() {
-    const { searchShowsWithCache, searchMoviesWithCache, getMovieOfTheNightDetailsWithCache } = useApi()
+    const { searchMoviesWithCache, getMovieOfTheNightDetailsWithCache } = useApi()
     const [searchTerm, setSearchTerm] = useState('')
     const [shows, setShows] = useState([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
     const [selected, setSelected] = useState(null)
+    const [country, setCountry] = useState('us')
 
     const handleSearch = async (e) => {
         e.preventDefault()
@@ -56,6 +58,18 @@ export default function StreamingAvailability() {
                 <div className="w-32"></div>
             </div>
 
+            <div className="flex justify-end mb-2">
+                <select
+                    className="bg-orange-100/20 text-orange-100 p-1 rounded"
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                >
+                    {Object.entries(SUPPORTED_COUNTRIES).map(([name, code]) => (
+                        <option key={code} value={code} className="text-red-900 bg-orange-100">{name}</option>
+                    ))}
+                </select>
+            </div>
+
             <SearchInput
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -75,7 +89,7 @@ export default function StreamingAvailability() {
 
             {selected && (
                 <div className="my-6 justify-center flex">
-                    <ShowCard show={selected} />
+                    <ShowCard show={selected} country={country} />
                 </div>
             )}
 
